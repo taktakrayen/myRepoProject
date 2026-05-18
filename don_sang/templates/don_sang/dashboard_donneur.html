@@ -1,0 +1,177 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Mon espace donneur{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-1"><i class="bi bi-person-heart text-danger me-2"></i>Bonjour, {{ request.user.first_name|default:request.user.username }} !</h3>
+      <span class="badge badge-gs">{{ donneur.groupe_sanguin }}</span>
+      <span class="badge bg-secondary ms-1">{{ donneur.get_sexe_display }}</span>
+      <span class="badge bg-light text-dark border ms-1"><i class="bi bi-geo-alt me-1"></i>{{ donneur.ville }}</span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'enregistrer_don' %}" class="btn btn-blood"><i class="bi bi-plus-circle me-1"></i>Enregistrer un don</a>
+      <a href="{% url 'modifier_profil' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Mon profil</a>
+    </div>
+  </div>
+
+  <!-- Éligibilité -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card h-100 {% if donneur.est_eligible %}border-success{% else %}border-warning{% endif %} border-2">
+        <div class="card-body text-center py-4">
+          {% if donneur.est_eligible %}
+          <div style="font-size:2.5rem;">✅</div>
+          <h5 class="text-success fw-bold mt-2">Éligible au don</h5>
+          <p class="text-muted small mb-2">Vous pouvez donner dès maintenant !</p>
+          <a href="{% url 'enregistrer_don' %}" class="btn btn-blood btn-sm">Enregistrer un don</a>
+          {% else %}
+          <div style="font-size:2.5rem;">⏳</div>
+          <h5 class="text-warning fw-bold mt-2">Pas encore éligible</h5>
+          <p class="text-muted small mb-0">Prochaine date :</p>
+          <p class="fw-bold text-danger">{{ donneur.prochaine_date_eligibilite }}</p>
+          <small class="text-muted">Délai : {{ donneur.delai_jours }} jours</small>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body text-center py-4">
+          <div style="font-size:2.5rem;">🩸</div>
+          <div class="fw-bold fs-3 text-danger">{{ dons|length }}</div>
+          <div class="text-muted small">Dons enregistrés</div>
+          {% if dons %}<p class="small mt-2 mb-0 text-muted">Dernier : {{ dons.0.date_don }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body text-center py-4">
+          <div style="font-size:2.5rem;">⚡</div>
+          <div class="fw-bold fs-3 text-warning">{{ demandes|length }}</div>
+          <div class="text-muted small">Appels urgents compatibles</div>
+          <a href="{% url 'liste_demandes' %}" class="btn btn-outline-danger btn-sm mt-2">Voir les appels</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Appels urgents compatibles -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Appels urgents compatibles</h5>
+          {% if demandes %}
+          {% for d in demandes %}
+          <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+            <div>
+              <span class="badge badge-gs me-2">{{ d.groupe_sanguin }}</span>
+              <span class="fw-semibold small">{{ d.hopital.nom }}</span>
+              <div class="text-muted small">{{ d.quantite }} poches · délai {{ d.delai }} · {{ d.hopital.ville }}</div>
+            </div>
+            <a href="{% url 'repondre_appel' d.id %}" class="btn btn-blood btn-sm ms-2">Répondre</a>
+          </div>
+          {% endfor %}
+          <a href="{% url 'liste_demandes' %}" class="btn btn-outline-danger btn-sm mt-3">Voir tous →</a>
+          {% else %}
+          <div class="text-center text-muted py-3"><i class="bi bi-check-circle fs-2 text-success"></i><p class="mt-2 small">Aucun appel urgent compatible.</p></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Historique dons -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-danger me-2"></i>Mes dons</h5>
+          {% if dons %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead class="table-light"><tr><th>Date</th><th>Hôpital</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody>
+                {% for d in dons %}
+                <tr>
+                  <td class="small">{{ d.date_don }}</td>
+                  <td class="small">{{ d.hopital.nom|default:"—" }}</td>
+                  <td>
+                    {% if d.confirme_hopital %}<span class="badge bg-success">✅ Confirmé</span>
+                    {% else %}<span class="badge bg-warning text-dark">⏳ En attente</span>{% endif %}
+                  </td>
+                  <td>
+                    {% if not d.confirme_hopital %}
+                    <a href="{% url 'modifier_don' d.id %}" class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:.2rem .5rem;"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'supprimer_don' d.id %}" class="btn btn-xs btn-outline-danger" style="font-size:.7rem;padding:.2rem .5rem;"><i class="bi bi-trash"></i></a>
+                    {% else %}<span class="text-muted small">—</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center text-muted py-3"><i class="bi bi-inbox fs-2"></i><p class="mt-2 small">Aucun don enregistré.</p><a href="{% url 'enregistrer_don' %}" class="btn btn-blood btn-sm">Premier don →</a></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Mes inscriptions campagnes -->
+    {% if mes_inscriptions %}
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3"><i class="bi bi-calendar-check text-danger me-2"></i>Mes inscriptions aux campagnes</h5>
+          <div class="row g-3">
+            {% for ins in mes_inscriptions %}
+            <div class="col-md-6 col-lg-4">
+              <div class="p-3 rounded bg-light d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-bold">{{ ins.campagne.nom }}</div>
+                  <div class="small text-muted">📅 {{ ins.campagne.date }} · ⏰ {{ ins.creneau_horaire }}</div>
+                  <div class="small text-muted">📍 {{ ins.campagne.lieu }}</div>
+                </div>
+                <a href="{% url 'annuler_inscription' ins.id %}" class="btn btn-outline-danger btn-sm ms-2" style="font-size:.75rem;"><i class="bi bi-x"></i></a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Mes réponses aux appels -->
+    {% if mes_reponses %}
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3"><i class="bi bi-reply-all text-danger me-2"></i>Mes réponses aux appels</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead class="table-light"><tr><th>Hôpital</th><th>Groupe</th><th>Délai</th><th>Statut</th></tr></thead>
+              <tbody>
+                {% for r in mes_reponses %}
+                <tr>
+                  <td class="small fw-semibold">{{ r.demande.hopital.nom }}</td>
+                  <td><span class="badge badge-gs">{{ r.demande.groupe_sanguin }}</span></td>
+                  <td class="small">{{ r.demande.delai }}</td>
+                  <td>
+                    {% if r.statut == 'confirme' %}<span class="badge bg-success">Confirmé</span>
+                    {% elif r.statut == 'en_attente' %}<span class="badge bg-warning text-dark">En attente</span>
+                    {% else %}<span class="badge bg-secondary">Annulé</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

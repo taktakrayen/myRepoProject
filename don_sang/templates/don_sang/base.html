@@ -1,0 +1,118 @@
+{% load bc_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BloodConnect{% endblock %} — Don de Sang</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --red-dark:#8B0000; --red-mid:#C0392B; --red-light:#E74C3C;
+      --red-pale:#FFF0EE; --teal:#1ABC9C;
+    }
+    body { background:#FDF9F9; font-family:'Segoe UI',sans-serif; }
+    .navbar { background:linear-gradient(135deg,var(--red-dark),var(--red-mid)) !important; box-shadow:0 2px 20px rgba(139,0,0,.3); }
+    .navbar-brand { font-weight:800; font-size:1.3rem; }
+    .navbar-brand,.nav-link { color:#fff !important; }
+    .nav-link:hover { color:rgba(255,255,255,.75) !important; }
+    .card { border:none; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.07); }
+    .card-header-blood { background:linear-gradient(135deg,var(--red-dark),var(--red-light)); color:#fff; border-radius:16px 16px 0 0 !important; padding:1rem 1.25rem; }
+    .btn-blood { background:linear-gradient(135deg,var(--red-dark),var(--red-light)); color:#fff; border:none; }
+    .btn-blood:hover { background:linear-gradient(135deg,#6e0000,var(--red-mid)); color:#fff; }
+    .badge-gs { background:var(--red-light); font-size:.85rem; padding:.35em .65em; border-radius:8px; color:#fff; }
+    .stat-card { border-radius:16px; padding:1.25rem; color:#fff; }
+    .stat-card.red    { background:linear-gradient(135deg,var(--red-dark),var(--red-light)); }
+    .stat-card.green  { background:linear-gradient(135deg,#1a7a40,#27ae60); }
+    .stat-card.blue   { background:linear-gradient(135deg,#1a5276,#2980b9); }
+    .stat-card.orange { background:linear-gradient(135deg,#7d4e07,#f39c12); }
+    .alert { border:none; border-radius:12px; }
+    footer { background:#2c3e50; color:#adb5bd; padding:1.5rem 0; margin-top:4rem; text-align:center; font-size:.9rem; }
+    .role-badge { font-size:.7rem; background:rgba(255,255,255,.2); padding:.2em .6em; border-radius:20px; margin-left:.4rem; vertical-align:middle; }
+    .table-hover tbody tr:hover { background:var(--red-pale); }
+    .page-link { color:var(--red-mid); }
+    .page-item.active .page-link { background:var(--red-mid); border-color:var(--red-mid); }
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'accueil_don' %}">🩸 BloodConnect</a>
+    <button class="navbar-toggler border-light" type="button" data-bs-toggle="collapse" data-bs-target="#navBC">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navBC">
+      <ul class="navbar-nav me-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-grid me-1"></i>Accueil site</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'accueil_don' %}"><i class="bi bi-house me-1"></i>Don de Sang</a></li>
+        {% if request.user.is_authenticated %}
+          {% if request.user.is_staff %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard Admin</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'admin_donneurs' %}"><i class="bi bi-people me-1"></i>Donneurs</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'admin_hopitaux' %}"><i class="bi bi-hospital me-1"></i>Hôpitaux</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'admin_campagnes' %}"><i class="bi bi-calendar me-1"></i>Campagnes</a></li>
+          {% elif request.user|has_donneur %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_donneur' %}"><i class="bi bi-person-heart me-1"></i>Mon espace</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'liste_demandes' %}"><i class="bi bi-exclamation-triangle me-1"></i>Appels urgents</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'liste_campagnes' %}"><i class="bi bi-calendar-event me-1"></i>Campagnes</a></li>
+          {% elif request.user|has_hopital %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_hopital' %}"><i class="bi bi-hospital me-1"></i>Mon hôpital</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'publier_demande' %}"><i class="bi bi-megaphone me-1"></i>Publier demande</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'creer_campagne' %}"><i class="bi bi-calendar-plus me-1"></i>Créer campagne</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-center gap-2">
+        {% if request.user.is_authenticated %}
+          <li class="nav-item">
+            <a href="{% url 'modifier_profil' %}" class="nav-link">
+              <i class="bi bi-person-circle me-1"></i>{{ request.user.username }}
+              {% if request.user.is_staff %}<span class="role-badge">Admin</span>{% endif %}
+              {% if request.user|has_donneur %}<span class="role-badge">Donneur</span>{% endif %}
+              {% if request.user|has_hopital %}<span class="role-badge">Hôpital</span>{% endif %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'logout_don' %}" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+          </li>
+        {% else %}
+          <li class="nav-item"><a href="{% url 'login_don' %}" class="btn btn-sm btn-outline-light me-1"><i class="bi bi-box-arrow-in-right"></i> Connexion</a></li>
+          <li class="nav-item dropdown">
+            <a href="#" class="btn btn-sm btn-light text-danger fw-bold dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-plus"></i> S'inscrire</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'register_donneur' %}"><i class="bi bi-heart-fill text-danger me-2"></i>Je suis donneur</a></li>
+              <li><a class="dropdown-item" href="{% url 'register_hopital' %}"><i class="bi bi-hospital text-primary me-2"></i>Je suis un hôpital</a></li>
+            </ul>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show shadow-sm">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="container">
+    <p class="mb-1">🩸 <strong>BloodConnect</strong> — Plateforme de Don de Sang</p>
+    <p class="mb-0 small">Projet Django · 2026 · <a href="/" class="text-danger text-decoration-none">← Retour au site principal</a></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

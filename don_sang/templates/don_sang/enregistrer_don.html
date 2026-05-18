@@ -1,0 +1,27 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Enregistrer un don{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="mb-3"><a href="{% url 'dashboard_donneur' %}" class="text-decoration-none text-muted small"><i class="bi bi-arrow-left me-1"></i>Retour</a></div>
+      <div class="card shadow">
+        <div class="card-header-blood text-center"><h4 class="mb-0"><i class="bi bi-heart-fill me-2"></i>Enregistrer mon don</h4></div>
+        <div class="card-body p-4">
+          <div class="alert alert-info mb-4"><i class="bi bi-info-circle me-2"></i>Choisissez l'hôpital et la campagne où vous souhaitez donner. L'hôpital confirmera votre don après votre visite.</div>
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3"><label class="form-label fw-semibold">Hôpital *</label>{{ form.hopital }}</div>
+            <div class="mb-3"><label class="form-label fw-semibold">Date du don *</label>{{ form.date_don }}</div>
+            <div class="mb-4"><label class="form-label fw-semibold">Notes (optionnel)</label>{{ form.notes }}</div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-blood btn-lg flex-grow-1"><i class="bi bi-check-circle me-2"></i>Enregistrer</button>
+              <a href="{% url 'dashboard_donneur' %}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

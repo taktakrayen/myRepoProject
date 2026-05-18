@@ -1,0 +1,70 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="fw-bold mb-4"><i class="bi bi-speedometer2 text-danger me-2"></i>Tableau de bord Administrateur</h3>
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3"><div class="stat-card red text-center shadow"><div style="font-size:2rem;">👥</div><div class="fw-bold fs-3">{{ stats.donneurs }}</div><div class="small opacity-75">Donneurs</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card blue text-center shadow"><div style="font-size:2rem;">🏥</div><div class="fw-bold fs-3">{{ stats.hopitaux }}</div><div class="small opacity-75">Hôpitaux validés</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card green text-center shadow"><div style="font-size:2rem;">🩸</div><div class="fw-bold fs-3">{{ stats.dons }}</div><div class="small opacity-75">Dons enregistrés</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card orange text-center shadow"><div style="font-size:2rem;">🚨</div><div class="fw-bold fs-3">{{ stats.demandes_actives }}</div><div class="small opacity-75">Demandes actives</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Hôpitaux en attente -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-clock-fill text-warning me-2"></i>Hôpitaux en attente</h5>
+            <span class="badge bg-warning text-dark">{{ hopitaux_attente|length }}</span>
+          </div>
+          {% if hopitaux_attente %}
+          {% for h in hopitaux_attente %}
+          <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+            <div>
+              <div class="fw-semibold">{{ h.nom }}</div>
+              <div class="small text-muted">{{ h.ville }} · {{ h.agrement }}</div>
+            </div>
+            <a href="{% url 'valider_hopital' h.id %}" class="btn btn-success btn-sm" onclick="return confirm('Valider {{ h.nom }} ?')"><i class="bi bi-check-lg me-1"></i>Valider</a>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="text-center text-muted py-3"><i class="bi bi-check-circle fs-2 text-success"></i><p class="mt-2 small">Aucun hôpital en attente.</p></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Demandes par groupe -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-danger me-2"></i>Demandes actives par groupe</h5>
+          {% if par_groupe %}
+          {% for g in par_groupe %}
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge badge-gs me-3" style="min-width:38px;">{{ g.groupe_sanguin }}</span>
+            <div class="flex-grow-1"><div class="progress" style="height:18px;"><div class="progress-bar bg-danger" style="width:{{ g.n }}0%">{{ g.n }}</div></div></div>
+            <span class="ms-2 fw-bold">{{ g.n }}</span>
+          </div>
+          {% endfor %}
+          {% else %}<p class="text-muted small">Aucune demande active.</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick links -->
+  <div class="row g-3 mt-2">
+    <div class="col-md-3"><a href="{% url 'admin_donneurs' %}" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-people fs-4 d-block mb-1"></i>Gérer les donneurs</a></div>
+    <div class="col-md-3"><a href="{% url 'admin_hopitaux' %}" class="btn btn-outline-danger w-100 py-3"><i class="bi bi-hospital fs-4 d-block mb-1"></i>Gérer les hôpitaux</a></div>
+    <div class="col-md-3"><a href="{% url 'admin_campagnes' %}" class="btn btn-outline-success w-100 py-3"><i class="bi bi-calendar-event fs-4 d-block mb-1"></i>Gérer les campagnes</a></div>
+    <div class="col-md-3"><a href="{% url 'export_donneurs_csv' %}" class="btn btn-outline-secondary w-100 py-3"><i class="bi bi-download fs-4 d-block mb-1"></i>Export CSV</a></div>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="/admin/" class="btn btn-outline-dark"><i class="bi bi-grid me-1"></i>Interface Django Admin complète</a>
+  </div>
+</div>
+{% endblock %}

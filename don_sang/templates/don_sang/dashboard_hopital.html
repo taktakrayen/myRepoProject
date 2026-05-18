@@ -1,0 +1,138 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Mon hôpital{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-0"><i class="bi bi-hospital text-danger me-2"></i>{{ hopital.nom }}</h3>
+      <p class="text-muted mb-0 small"><i class="bi bi-geo-alt me-1"></i>{{ hopital.adresse }}, {{ hopital.ville }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      {% if hopital.valide %}<span class="badge bg-success fs-6 py-2 px-3"><i class="bi bi-check-circle me-1"></i>Validé</span>
+      {% else %}<span class="badge bg-warning text-dark fs-6 py-2 px-3"><i class="bi bi-clock me-1"></i>En attente</span>{% endif %}
+      <a href="{% url 'modifier_profil' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Mon profil</a>
+    </div>
+  </div>
+
+  {% if not hopital.valide %}
+  <div class="alert alert-warning mb-4"><i class="bi bi-exclamation-triangle me-2"></i>Votre compte est en attente de validation par l'administrateur.</div>
+  {% endif %}
+
+  <!-- Actions rapides -->
+  {% if hopital.valide %}
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3"><a href="{% url 'publier_demande' %}" class="btn btn-blood w-100 py-3"><i class="bi bi-megaphone fs-4 d-block mb-1"></i>Publier une demande</a></div>
+    <div class="col-sm-6 col-md-3"><a href="{% url 'creer_campagne' %}" class="btn btn-outline-danger w-100 py-3"><i class="bi bi-calendar-plus fs-4 d-block mb-1"></i>Créer une campagne</a></div>
+    {% if dons_a_confirmer %}
+    <div class="col-sm-6 col-md-3">
+      <div class="card h-100 border-warning border-2">
+        <div class="card-body text-center py-3">
+          <div style="font-size:1.5rem;">⏳</div>
+          <div class="fw-bold text-warning">{{ dons_a_confirmer.count }} don(s)</div>
+          <div class="small text-muted">à confirmer</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Dons à confirmer -->
+  {% if dons_a_confirmer %}
+  <div class="card mb-4 border-warning border-2">
+    <div class="card-body">
+      <h5 class="fw-bold mb-3"><i class="bi bi-clock-fill text-warning me-2"></i>Dons à confirmer</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light"><tr><th>Donneur</th><th>Date du don</th><th>Notes</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in dons_a_confirmer %}
+            <tr>
+              <td><i class="bi bi-person-circle text-danger me-1"></i>{{ d.donneur.get_full_name|default:d.donneur.username }}
+                {% if d.donneur.donneur %}<span class="badge badge-gs ms-1">{{ d.donneur.donneur.groupe_sanguin }}</span>{% endif %}
+              </td>
+              <td>{{ d.date_don }}</td>
+              <td class="small text-muted">{{ d.notes|truncatechars:40|default:"—" }}</td>
+              <td><a href="{% url 'confirmer_don' d.id %}" class="btn btn-success btn-sm" onclick="return confirm('Confirmer ce don ?')"><i class="bi bi-check-lg me-1"></i>Confirmer</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Demandes urgentes -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Mes demandes urgentes</h5>
+        {% if hopital.valide %}<a href="{% url 'publier_demande' %}" class="btn btn-blood btn-sm"><i class="bi bi-plus me-1"></i>Nouvelle</a>{% endif %}
+      </div>
+      {% if demandes %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light"><tr><th>Groupe</th><th>Quantité</th><th>Délai</th><th>Statut</th><th>Réponses</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for d in demandes %}
+            <tr>
+              <td><span class="badge badge-gs">{{ d.groupe_sanguin }}</span></td>
+              <td>{{ d.quantite }} poches</td>
+              <td>{{ d.delai }}</td>
+              <td>{% if d.statut == 'active' %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Clôturée</span>{% endif %}</td>
+              <td><a href="{% url 'reponses_demande' d.id %}" class="badge bg-primary text-decoration-none">{{ d.nb_reponses }} réponse(s)</a></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="{% url 'modifier_demande' d.id %}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="bi bi-pencil"></i></a>
+                  {% if d.statut == 'active' %}<a href="{% url 'cloturer_demande' d.id %}" class="btn btn-sm btn-outline-warning" title="Clôturer" onclick="return confirm('Clôturer ?')"><i class="bi bi-x-circle"></i></a>{% endif %}
+                  <a href="{% url 'supprimer_demande' d.id %}" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-3"><i class="bi bi-megaphone fs-2"></i><p class="mt-2 small">Aucune demande publiée.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Campagnes -->
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event text-danger me-2"></i>Mes campagnes de collecte</h5>
+        {% if hopital.valide %}<a href="{% url 'creer_campagne' %}" class="btn btn-blood btn-sm"><i class="bi bi-plus me-1"></i>Nouvelle</a>{% endif %}
+      </div>
+      {% if campagnes %}
+      <div class="row g-3">
+        {% for c in campagnes %}
+        <div class="col-md-6">
+          <div class="p-3 rounded border">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="fw-bold mb-1">{{ c.nom }}</h6>
+                <p class="small text-muted mb-1">📅 {{ c.date }} · 📍 {{ c.lieu }}</p>
+                <p class="small text-muted mb-1">Groupes : {{ c.groupes_cibles }}</p>
+                <span class="badge {% if c.est_complete %}bg-danger{% else %}bg-success{% endif %}">{{ c.inscriptions.count }}/{{ c.capacite_totale }} inscrits</span>
+              </div>
+              <div class="d-flex gap-1 ms-2">
+                <a href="{% url 'detail_campagne_hopital' c.id %}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="bi bi-eye"></i></a>
+                <a href="{% url 'modifier_campagne' c.id %}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'supprimer_campagne' c.id %}" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-3"><i class="bi bi-calendar-x fs-2"></i><p class="mt-2 small">Aucune campagne créée.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

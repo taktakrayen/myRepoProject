@@ -1,0 +1,37 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Inscription Hôpital{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card shadow">
+        <div class="card-header-blood"><h4 class="mb-0"><i class="bi bi-hospital me-2"></i>Inscription Établissement Hospitalier</h4></div>
+        <div class="card-body p-4">
+          <div class="alert alert-info mb-4"><i class="bi bi-info-circle me-2"></i>Votre compte sera activé après validation par l'administrateur.</div>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <h6 class="text-muted text-uppercase small fw-semibold mb-3">Compte</h6>
+            <div class="mb-3"><label class="form-label fw-semibold">Nom d'utilisateur *</label>{{ form.username }}</div>
+            <div class="mb-3"><label class="form-label fw-semibold">Email</label>{{ form.email }}</div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6"><label class="form-label fw-semibold">Mot de passe *</label>{{ form.password1 }}</div>
+              <div class="col-md-6"><label class="form-label fw-semibold">Confirmer *</label>{{ form.password2 }}</div>
+            </div>
+            <hr>
+            <h6 class="text-muted text-uppercase small fw-semibold mb-3">Informations de l'établissement</h6>
+            <div class="mb-3"><label class="form-label fw-semibold">Nom de l'hôpital *</label>{{ form.nom }}</div>
+            <div class="mb-3"><label class="form-label fw-semibold">Adresse *</label>{{ form.adresse }}</div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6"><label class="form-label fw-semibold">Ville *</label>{{ form.ville }}</div>
+              <div class="col-md-6"><label class="form-label fw-semibold">Téléphone</label>{{ form.telephone }}</div>
+            </div>
+            <div class="mb-4"><label class="form-label fw-semibold">Numéro d'agrément *</label>{{ form.agrement }}<div class="form-text">Ce numéro sera vérifié par l'administrateur.</div></div>
+            <div class="d-grid"><button type="submit" class="btn btn-blood btn-lg"><i class="bi bi-hospital me-2"></i>Soumettre ma demande</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

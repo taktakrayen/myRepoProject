@@ -1,0 +1,50 @@
+{% extends 'magasin/base.html' %}
+{% block title %}Mes adresses — Mon Magasin{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:800px;">
+  <h4 class="fw-bold mb-4"><i class="bi bi-geo-alt me-2 text-primary"></i>Mes adresses</h4>
+  {% if adresses %}
+  <div class="row g-3 mb-4">
+    {% for adr in adresses %}
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3">
+        {% if adr.par_defaut %}<span class="badge bg-primary mb-2">Par défaut</span>{% endif %}
+        <div class="fw-semibold">{{ adr.nom_complet }}</div>
+        <div class="text-muted small">{{ adr.adresse }}, {{ adr.ville }} {{ adr.code_postal }}</div>
+        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ adr.telephone }}</div>
+        <form method="post" class="mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="supprimer">
+          <input type="hidden" name="adresse_id" value="{{ adr.id }}">
+          <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer cette adresse ?')">
+            <i class="bi bi-trash"></i> Supprimer
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="card border-0 shadow-sm rounded-4 p-4">
+    <h6 class="fw-bold mb-3">Ajouter une adresse</h6>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="ajouter">
+      <div class="row g-3">
+        <div class="col-12"><input type="text" name="nom_complet" class="form-control" placeholder="Nom complet *" required></div>
+        <div class="col-12"><input type="text" name="telephone" class="form-control" placeholder="Téléphone *" required></div>
+        <div class="col-12"><textarea name="adresse" class="form-control" rows="2" placeholder="Adresse *" required></textarea></div>
+        <div class="col-7"><input type="text" name="ville" class="form-control" placeholder="Ville *" required></div>
+        <div class="col-5"><input type="text" name="code_postal" class="form-control" placeholder="Code postal *" required></div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="par_defaut" id="par_defaut">
+            <label class="form-check-label small" for="par_defaut">Définir comme adresse par défaut</label>
+          </div>
+        </div>
+        <div class="col-12"><button type="submit" class="btn btn-primary w-100">Ajouter l'adresse</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

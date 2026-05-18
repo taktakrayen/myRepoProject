@@ -1,0 +1,72 @@
+{% extends 'magasin/base.html' %}
+{% block title %}Catalogue — Mon Magasin{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-shop me-2 text-primary"></i>Catalogue</h4>
+    <span class="text-muted small">{{ produits.count }} produit(s)</span>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="mb-4">
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" class="form-control" placeholder="Rechercher un produit..." value="{{ recherche }}">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-search"></i> Rechercher
+      </button>
+      {% if recherche %}
+      <a href="{% url 'vitrine' %}" class="btn btn-outline-secondary">Réinitialiser</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if produits %}
+  <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+    {% for p in produits %}
+    <div class="col">
+      <div class="card-produit card h-100">
+        {% if p.img %}
+        <img src="{{ p.img.url }}" alt="{{ p.libelle }}">
+        {% else %}
+        <div class="d-flex align-items-center justify-content-center bg-light" style="height:180px;font-size:3rem;">🛍️</div>
+        {% endif %}
+        <div class="card-body d-flex flex-column p-3">
+          <h6 class="fw-bold mb-1">{{ p.libelle }}</h6>
+          <p class="text-muted small mb-2 flex-grow-1">{{ p.description|truncatechars:60 }}</p>
+          <span class="badge bg-light text-dark border mb-2">{{ p.category }}</span>
+          <div class="mb-2">
+            {% if p.est_en_stock %}
+            <span class="badge bg-success">En stock ({{ p.quantite_stock }})</span>
+            {% else %}
+            <span class="badge bg-danger">Rupture de stock</span>
+            {% endif %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-auto">
+            <span class="fw-bold text-success">{{ p.prix }} DT</span>
+            {% if p.est_en_stock %}
+              {% if user.is_authenticated %}
+              <a href="{% url 'ajouter_panier' p.id %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-cart-plus"></i> Ajouter
+              </a>
+              {% else %}
+              <a href="{% url 'login' %}?next={% url 'vitrine' %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-cart-plus"></i> Ajouter
+              </a>
+              {% endif %}
+            {% else %}
+            <button class="btn btn-sm btn-secondary" disabled>Rupture</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <div style="font-size:4rem;">📦</div>
+    <p class="mt-2">Aucun produit ne correspond à vos critères.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

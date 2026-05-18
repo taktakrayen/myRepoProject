@@ -1,0 +1,44 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}{{ campagne.nom }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-3"><a href="{% url 'dashboard_hopital' %}" class="text-decoration-none text-muted small"><i class="bi bi-arrow-left me-1"></i>Retour</a></div>
+  <div class="card mb-4"><div class="card-body">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h4 class="fw-bold text-danger mb-1">{{ campagne.nom }}</h4>
+        <p class="text-muted mb-1">📅 {{ campagne.date }} · 📍 {{ campagne.lieu }}</p>
+        <p class="mb-0">Groupes : <strong>{{ campagne.groupes_cibles }}</strong></p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <div class="fw-bold fs-3 text-danger">{{ inscriptions|length }}/{{ campagne.capacite_totale }}</div>
+        <div class="text-muted small">inscrits</div>
+        <span class="badge {% if campagne.est_complete %}bg-danger{% else %}bg-success{% endif %} mt-1">{% if campagne.est_complete %}Complet{% else %}{{ campagne.places_restantes }} dispo{% endif %}</span>
+      </div>
+    </div>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h5 class="fw-bold mb-3"><i class="bi bi-people-fill text-danger me-2"></i>Inscrits</h5>
+    {% if inscriptions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>Donneur</th><th>Créneau</th><th>Groupe</th><th>Ville</th><th>Présent</th></tr></thead>
+        <tbody>
+          {% for ins in inscriptions %}
+          <tr>
+            <td><i class="bi bi-person-circle text-danger me-1"></i>{{ ins.donneur.get_full_name|default:ins.donneur.username }}</td>
+            <td><strong>{{ ins.creneau_horaire }}</strong></td>
+            <td>{% if ins.donneur.donneur %}<span class="badge badge-gs">{{ ins.donneur.donneur.groupe_sanguin }}</span>{% else %}—{% endif %}</td>
+            <td class="small">{% if ins.donneur.donneur %}{{ ins.donneur.donneur.ville }}{% else %}—{% endif %}</td>
+            <td>{% if ins.present %}<span class="badge bg-success">✅ Présent</span>{% else %}<span class="badge bg-secondary">En attente</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-4"><i class="bi bi-calendar-x fs-2"></i><p class="mt-2">Aucun inscrit pour le moment.</p></div>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

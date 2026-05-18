@@ -1,0 +1,57 @@
+{% extends 'magasin/base.html' %}
+{% block title %}Mon Panier — Mon Magasin{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:900px;">
+  <h4 class="fw-bold mb-4"><i class="bi bi-cart3 me-2 text-warning"></i>Mon Panier</h4>
+
+  {% if lignes %}
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+          {% for ligne in lignes %}
+          <div class="d-flex align-items-center p-3 {% if not forloop.last %}border-bottom{% endif %}">
+            <div class="flex-grow-1">
+              <div class="fw-semibold">{{ ligne.produit.libelle }}</div>
+              <div class="text-muted small">{{ ligne.produit.prix }} DT × {{ ligne.quantite }}</div>
+            </div>
+            <div class="fw-bold text-success me-3">{{ ligne.sous_total }} DT</div>
+            <a href="{% url 'supprimer_ligne' ligne.id %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3">Résumé</h6>
+        <div class="d-flex justify-content-between mb-2 text-muted small">
+          <span>Sous-total</span><span>{{ commande.total_produits }} DT</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 text-muted small">
+          <span><i class="bi bi-truck me-1"></i>Livraison</span><span>{{ commande.frais_livraison }} DT</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+          <span>Total</span><span class="text-success">{{ commande.total }} DT</span>
+        </div>
+        <a href="{% url 'checkout_livraison' %}" class="btn btn-success w-100 fw-semibold">
+          <i class="bi bi-arrow-right me-1"></i>Commander
+        </a>
+        <a href="{% url 'vitrine' %}" class="btn btn-outline-secondary w-100 mt-2">
+          <i class="bi bi-arrow-left me-1"></i>Continuer mes achats
+        </a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <div style="font-size:4rem;">🛒</div>
+    <p class="mt-2">Votre panier est vide.</p>
+    <a href="{% url 'vitrine' %}" class="btn btn-primary">Voir le catalogue</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

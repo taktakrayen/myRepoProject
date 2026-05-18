@@ -1,0 +1,100 @@
+{% extends 'don_sang/base.html' %}
+{% load bc_tags %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#8B0000,#C0392B,#E74C3C);color:#fff;padding:4rem 0 3rem;">
+  <div class="container text-center">
+    <div style="font-size:4rem;">🩸</div>
+    <h1 class="fw-bold mb-2" style="font-size:2.5rem;">Chaque don sauve une vie</h1>
+    <p class="lead mb-4" style="opacity:.9;">BloodConnect connecte donneurs et hôpitaux pour répondre aux besoins urgents en sang.</p>
+    {% if not request.user.is_authenticated %}
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'register_donneur' %}" class="btn btn-light text-danger fw-bold btn-lg px-4"><i class="bi bi-heart-fill me-2"></i>Je veux donner</a>
+      <a href="{% url 'register_hopital' %}" class="btn btn-outline-light btn-lg px-4"><i class="bi bi-hospital me-2"></i>Inscription hôpital</a>
+    </div>
+    {% elif request.user|has_donneur %}
+    <a href="{% url 'dashboard_donneur' %}" class="btn btn-light text-danger fw-bold btn-lg px-4"><i class="bi bi-person-heart me-2"></i>Mon espace donneur</a>
+    {% elif request.user|has_hopital %}
+    <a href="{% url 'dashboard_hopital' %}" class="btn btn-light text-danger fw-bold btn-lg px-4"><i class="bi bi-hospital me-2"></i>Mon espace hôpital</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="container" style="margin-top:-2rem;">
+  <div class="row g-3">
+    <div class="col-6 col-md-3"><div class="stat-card red text-center shadow"><div style="font-size:2rem;">🩸</div><div class="fw-bold fs-3">{{ stats.dons }}</div><div class="small opacity-75">Dons enregistrés</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card green text-center shadow"><div style="font-size:2rem;">👥</div><div class="fw-bold fs-3">{{ stats.donneurs }}</div><div class="small opacity-75">Donneurs actifs</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card blue text-center shadow"><div style="font-size:2rem;">🏥</div><div class="fw-bold fs-3">{{ stats.hopitaux }}</div><div class="small opacity-75">Hôpitaux partenaires</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card orange text-center shadow"><div style="font-size:2rem;">🚨</div><div class="fw-bold fs-3">{{ stats.demandes }}</div><div class="small opacity-75">Demandes urgentes</div></div></div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- Appels urgents -->
+  <h3 class="fw-bold mb-1">🚨 Appels urgents en cours</h3>
+  <p class="text-muted mb-3">Les établissements ont besoin de sang maintenant.</p>
+  {% if demandes %}
+  <div class="row g-3 mb-5">
+    {% for d in demandes %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="badge badge-gs fs-6">{{ d.groupe_sanguin }}</span>
+            <small class="text-muted">Délai : <strong>{{ d.delai }}</strong></small>
+          </div>
+          <h6 class="fw-bold text-danger"><i class="bi bi-hospital me-1"></i>{{ d.hopital.nom }}</h6>
+          <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ d.hopital.ville }}</p>
+          <p class="small mb-2 fst-italic text-muted">{{ d.description|truncatechars:80 }}</p>
+          <span class="badge bg-danger">{{ d.quantite }} poches</span>
+          <span class="badge bg-light text-dark border ms-1">{{ d.nb_reponses }} réponse(s)</span>
+        </div>
+        {% if request.user.is_authenticated and request.user|has_donneur %}
+        <div class="card-footer bg-transparent border-0">
+          <a href="{% url 'repondre_appel' d.id %}" class="btn btn-blood btn-sm w-100"><i class="bi bi-hand-thumbs-up me-1"></i>Je peux donner</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-muted mb-5"><i class="bi bi-check-circle fs-1 text-success"></i><p class="mt-2">Aucune demande urgente en ce moment.</p></div>
+  {% endif %}
+
+  <!-- Campagnes -->
+  <h3 class="fw-bold mb-1">📅 Campagnes à venir</h3>
+  <p class="text-muted mb-3">Inscrivez-vous à une campagne près de chez vous.</p>
+  {% if campagnes %}
+  <div class="row g-3">
+    {% for c in campagnes %}
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body d-flex gap-3">
+          <div class="text-center bg-danger text-white rounded p-2" style="min-width:56px;">
+            <div class="fw-bold fs-5">{{ c.date|date:"d" }}</div>
+            <div class="small">{{ c.date|date:"M" }}</div>
+          </div>
+          <div class="flex-grow-1">
+            <h6 class="fw-bold mb-1">{{ c.nom }}</h6>
+            <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-1"></i>{{ c.lieu }}</p>
+            <p class="text-muted small mb-1"><i class="bi bi-hospital me-1"></i>{{ c.hopital.nom }}</p>
+            <span class="badge bg-secondary">{{ c.groupes_cibles }}</span>
+            <span class="badge {% if c.est_complete %}bg-danger{% else %}bg-success{% endif %} ms-1">{{ c.places_restantes }} place(s)</span>
+          </div>
+        </div>
+        {% if request.user.is_authenticated and request.user|has_donneur and not c.est_complete %}
+        <div class="card-footer bg-transparent border-0">
+          <a href="{% url 'inscrire_campagne' c.id %}" class="btn btn-blood btn-sm"><i class="bi bi-calendar-check me-1"></i>S'inscrire</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-muted"><i class="bi bi-calendar-x fs-1"></i><p class="mt-2">Aucune campagne programmée.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

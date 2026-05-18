@@ -1,0 +1,26 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}S'inscrire à une campagne{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-6">
+  <div class="mb-3"><a href="{% url 'liste_campagnes' %}" class="text-decoration-none text-muted small"><i class="bi bi-arrow-left me-1"></i>Retour aux campagnes</a></div>
+  <div class="card shadow">
+    <div class="card-header-blood"><h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Inscription — {{ campagne.nom }}</h5></div>
+    <div class="card-body p-4">
+      <div class="p-3 bg-light rounded mb-4">
+        <p class="mb-1"><i class="bi bi-calendar me-2 text-danger"></i><strong>Date :</strong> {{ campagne.date }}</p>
+        <p class="mb-1"><i class="bi bi-geo-alt me-2 text-danger"></i><strong>Lieu :</strong> {{ campagne.lieu }}</p>
+        <p class="mb-1"><i class="bi bi-hospital me-2 text-danger"></i><strong>Hôpital :</strong> {{ campagne.hopital.nom }}</p>
+        <p class="mb-0"><i class="bi bi-people me-2 text-danger"></i><strong>Places restantes :</strong> {{ campagne.places_restantes }}</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4"><label class="form-label fw-semibold">Créneau horaire souhaité *</label>{{ form.creneau_horaire }}</div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-blood btn-lg"><i class="bi bi-calendar-check me-2"></i>Confirmer mon inscription</button>
+          <a href="{% url 'liste_campagnes' %}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div></div></div>
+{% endblock %}

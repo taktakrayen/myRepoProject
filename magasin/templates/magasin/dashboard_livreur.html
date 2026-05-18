@@ -1,0 +1,155 @@
+{% extends 'magasin/base.html' %}
+{% block title %}Dashboard Livreur — Mon Magasin{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-truck me-2 text-danger"></i>Dashboard Livreur</h4>
+    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-box-arrow-right"></i> Déconnexion
+    </a>
+  </div>
+
+  {% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Commandes Assignées -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h5 class="fw-bold text-danger mb-3">
+        <i class="bi bi-check-circle me-2"></i>Mes Livraisons ({{ commandes_assignees.count }})
+      </h5>
+      {% if commandes_assignees %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-danger">
+            <tr>
+              <th>ID</th>
+              <th>Client</th>
+              <th>Adresse</th>
+              <th>Total</th>
+              <th>Statut</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cmd in commandes_assignees %}
+            <tr>
+              <td>#{{ cmd.id }}</td>
+              <td>{{ cmd.utilisateur.get_full_name|default:cmd.utilisateur.username }}</td>
+              <td>
+                {% if cmd.adresse_livraison %}
+                  {{ cmd.adresse_livraison.adresse }}, {{ cmd.adresse_livraison.ville }}
+                  <br><small class="text-muted">{{ cmd.adresse_livraison.nom_complet }} - {{ cmd.adresse_livraison.telephone }}</small>
+                {% else %}
+                  <span class="text-muted">Non définie</span>
+                {% endif %}
+              </td>
+              <td class="fw-bold">{{ cmd.total }} DT</td>
+              <td>
+                {% if cmd.statut == 'en_livraison' %}
+                  <span class="badge bg-warning text-dark">En cours</span>
+                {% elif cmd.statut == 'livree' %}
+                  <span class="badge bg-success">Livrée</span>
+                {% else %}
+                  <span class="badge bg-info">{{ cmd.get_statut_display }}</span>
+                {% endif %}
+              </td>
+              <td>{{ cmd.dateCde }}</td>
+              <td>
+                {% if cmd.statut == 'en_livraison' %}
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="marquer_livree">
+                  <input type="hidden" name="commande_id" value="{{ cmd.id }}">
+                  <button type="submit" class="btn btn-sm btn-success">
+                    <i class="bi bi-check"></i> Marquer livrée
+                  </button>
+                </form>
+                {% endif %}
+                <a href="#" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailsModal{{ cmd.id }}">
+                  <i class="bi bi-eye"></i> Détails
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Aucune livraison assignée pour le moment.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Commandes Disponibles -->
+  <div class="row">
+    <div class="col-12">
+      <h5 class="fw-bold text-primary mb-3">
+        <i class="bi bi-box-seam me-2"></i>Commandes Disponibles ({{ commandes_disponibles.count }})
+      </h5>
+      {% if commandes_disponibles %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-primary">
+            <tr>
+              <th>ID</th>
+              <th>Client</th>
+              <th>Adresse</th>
+              <th>Total</th>
+              <th>Statut</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cmd in commandes_disponibles %}
+            <tr>
+              <td>#{{ cmd.id }}</td>
+              <td>{{ cmd.utilisateur.get_full_name|default:cmd.utilisateur.username }}</td>
+              <td>
+                {% if cmd.adresse_livraison %}
+                  {{ cmd.adresse_livraison.adresse }}, {{ cmd.adresse_livraison.ville }}
+                  <br><small class="text-muted">{{ cmd.adresse_livraison.nom_complet }} - {{ cmd.adresse_livraison.telephone }}</small>
+                {% else %}
+                  <span class="text-muted">Non définie</span>
+                {% endif %}
+              </td>
+              <td class="fw-bold">{{ cmd.total }} DT</td>
+              <td><span class="badge bg-secondary">{{ cmd.get_statut_display }}</span></td>
+              <td>{{ cmd.dateCde }}</td>
+              <td>
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="assigner">
+                  <input type="hidden" name="commande_id" value="{{ cmd.id }}">
+                  <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-hand-thumbs-up"></i> Assigner à moi
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Aucune commande disponible pour le moment.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

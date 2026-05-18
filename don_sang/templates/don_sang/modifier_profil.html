@@ -1,0 +1,61 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Modifier mon profil{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="mb-3"><a href="javascript:history.back()" class="text-decoration-none text-muted small"><i class="bi bi-arrow-left me-1"></i>Retour</a></div>
+      <div class="card shadow">
+        <div class="card-header-blood"><h5 class="mb-0"><i class="bi bi-pencil-fill me-2"></i>Modifier mon profil</h5></div>
+        <div class="card-body p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <h6 class="text-muted text-uppercase small fw-semibold mb-3">Informations du compte</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6"><label class="form-label fw-semibold">Prénom</label>{{ user_form.first_name }}</div>
+              <div class="col-md-6"><label class="form-label fw-semibold">Nom</label>{{ user_form.last_name }}</div>
+            </div>
+            <div class="mb-4"><label class="form-label fw-semibold">Email</label>{{ user_form.email }}</div>
+
+            {% if extra_form %}
+            <hr>
+            {% if role == 'donneur' %}
+            <h6 class="text-muted text-uppercase small fw-semibold mb-3">Profil médical</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-4"><label class="form-label fw-semibold">Groupe sanguin</label>{{ extra_form.groupe_sanguin }}</div>
+              <div class="col-md-4"><label class="form-label fw-semibold">Sexe</label>{{ extra_form.sexe }}</div>
+              <div class="col-md-4"><label class="form-label fw-semibold">Date de naissance</label>{{ extra_form.date_naissance }}</div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6"><label class="form-label fw-semibold">Ville</label>{{ extra_form.ville }}</div>
+              <div class="col-md-6"><label class="form-label fw-semibold">Téléphone</label>{{ extra_form.telephone }}</div>
+            </div>
+            <div class="mb-4">
+              <div class="form-check">
+                {{ extra_form.actif }}
+                <label class="form-check-label" for="{{ extra_form.actif.id_for_label }}">Compte actif (décocher pour indisponibilité temporaire)</label>
+              </div>
+            </div>
+            {% elif role == 'hopital' %}
+            <h6 class="text-muted text-uppercase small fw-semibold mb-3">Informations de l'établissement</h6>
+            <div class="mb-3"><label class="form-label fw-semibold">Nom de l'hôpital</label>{{ extra_form.nom }}</div>
+            <div class="mb-3"><label class="form-label fw-semibold">Adresse</label>{{ extra_form.adresse }}</div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6"><label class="form-label fw-semibold">Ville</label>{{ extra_form.ville }}</div>
+              <div class="col-md-6"><label class="form-label fw-semibold">Téléphone</label>{{ extra_form.telephone }}</div>
+            </div>
+            <div class="mb-4"><label class="form-label fw-semibold">Email hôpital</label>{{ extra_form.email }}</div>
+            {% endif %}
+            {% endif %}
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-blood px-4"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+              <a href="javascript:history.back()" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

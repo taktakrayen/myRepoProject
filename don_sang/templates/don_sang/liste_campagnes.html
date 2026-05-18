@@ -1,0 +1,42 @@
+{% extends 'don_sang/base.html' %}
+{% block title %}Campagnes{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="fw-bold mb-4"><i class="bi bi-calendar-event text-danger me-2"></i>Campagnes de collecte à venir</h3>
+  {% if campagnes %}
+  <div class="row g-4">
+    {% for c in campagnes %}
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex gap-3">
+            <div class="text-center bg-danger text-white rounded p-2" style="min-width:60px;">
+              <div class="fw-bold fs-4">{{ c.date|date:"d" }}</div>
+              <div class="small text-uppercase">{{ c.date|date:"M Y" }}</div>
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="fw-bold mb-1">{{ c.nom }}</h5>
+              <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-1"></i>{{ c.lieu }}</p>
+              <p class="text-muted small mb-1"><i class="bi bi-hospital me-1"></i>{{ c.hopital.nom }}</p>
+              <p class="text-muted small mb-2"><i class="bi bi-droplet me-1"></i>Groupes : <strong>{{ c.groupes_cibles }}</strong></p>
+              <span class="badge {% if c.est_complete %}bg-danger{% else %}bg-success{% endif %}">
+                {% if c.est_complete %}Complet{% else %}{{ c.places_restantes }} place(s) restante(s){% endif %}
+              </span>
+              <span class="badge bg-light text-dark border ms-1">{{ c.inscriptions.count }}/{{ c.capacite_totale }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-0">
+          {% if c.id in mes_ids %}<div class="btn btn-success btn-sm w-100 disabled"><i class="bi bi-calendar-check me-1"></i>Déjà inscrit</div>
+          {% elif c.est_complete %}<div class="btn btn-outline-secondary btn-sm w-100 disabled"><i class="bi bi-x-circle me-1"></i>Complet</div>
+          {% else %}<a href="{% url 'inscrire_campagne' c.id %}" class="btn btn-blood btn-sm w-100"><i class="bi bi-calendar-plus me-1"></i>S'inscrire</a>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted"><div style="font-size:3rem;">📅</div><p class="mt-2">Aucune campagne programmée.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
